@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# LEGACY LOCAL SETUP: retained for local development only.
+# Use scripts/demo/privacy-demo.sh for remote plan/apply/verify.
 # setup-test-pii-source.sh
 #
 # Stands up a throwaway PostgreSQL "PII source" on the Governata connectors'

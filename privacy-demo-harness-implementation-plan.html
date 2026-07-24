@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Deployed-Server Privacy Demo Harness - Final Implementation Plan</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f0f4fa;
+      --ink: #172033;
+      --muted: #5e6b82;
+      --line: #d9e0eb;
+      --brand: #165dff;
+      --brand-dark: #0d3fad;
+      --brand-soft: #eaf0ff;
+      --success: #087f5b;
+      --success-soft: #e6f6ef;
+      --warning: #a45a00;
+      --warning-soft: #fff3df;
+      --danger: #b42318;
+      --danger-soft: #ffebe9;
+      --code: #111827;
+      --code-ink: #e5edf9;
+      --shadow: 0 12px 36px rgba(25, 45, 85, 0.10);
+      --radius: 16px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1320;
+        --surface: #151e2e;
+        --surface-soft: #1c273a;
+        --ink: #edf2fb;
+        --muted: #a9b5c8;
+        --line: #2d3b52;
+        --brand: #79a4ff;
+        --brand-dark: #b6cdff;
+        --brand-soft: #1d315a;
+        --success: #6ee7b7;
+        --success-soft: #123d32;
+        --warning: #f7bd6a;
+        --warning-soft: #4a3217;
+        --danger: #ff8b84;
+        --danger-soft: #4e2424;
+        --code: #070b12;
+        --code-ink: #dbe7f8;
+        --shadow: none;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      line-height: 1.62;
+    }
+
+    a { color: var(--brand); }
+    a:hover { color: var(--brand-dark); }
+
+    .page {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 32px;
+      width: min(1500px, 100%);
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    aside {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .nav-title {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    nav a {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 9px;
+      color: var(--muted);
+      font-size: 0.91rem;
+      text-decoration: none;
+    }
+
+    nav a:hover {
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+
+    main { min-width: 0; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(30px, 5vw, 64px);
+      border-radius: 24px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(115, 170, 255, 0.55), transparent 36%),
+        linear-gradient(135deg, #0e2e7a, #165dff 58%, #2677ff);
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      bottom: -120px;
+      width: 320px;
+      height: 320px;
+      border: 58px solid rgba(255, 255, 255, 0.09);
+      border-radius: 50%;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      max-width: 900px;
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 4.2rem);
+      line-height: 1.04;
+      letter-spacing: -0.045em;
+    }
+
+    .hero p {
+      max-width: 800px;
+      margin: 22px 0 0;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 1.08rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 26px;
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.27);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    section {
+      margin-top: 28px;
+      padding: clamp(24px, 4vw, 42px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      scroll-margin-top: 24px;
+    }
+
+    section h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 2vw, 2rem);
+      letter-spacing: -0.025em;
+    }
+
+    h3 {
+      margin: 30px 0 10px;
+      font-size: 1.13rem;
+    }
+
+    h4 { margin-bottom: 6px; }
+
+    .lede {
+      max-width: 900px;
+      margin-top: 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    .grid-2,
+    .grid-3,
+    .grid-4 {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface-soft);
+    }
+
+    .card h3,
+    .card h4 { margin-top: 0; }
+
+    .card p:last-child,
+    .card ul:last-child { margin-bottom: 0; }
+
+    .metric {
+      color: var(--brand-dark);
+      font-size: 1.7rem;
+      font-weight: 850;
+      line-height: 1.1;
+    }
+
+    .metric-label {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .callout {
+      margin: 20px 0;
+      padding: 17px 19px;
+      border-left: 5px solid var(--brand);
+      border-radius: 10px;
+      background: var(--brand-soft);
+    }
+
+    .callout strong { color: var(--brand-dark); }
+    .callout.warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .callout.warning strong { color: var(--warning); }
+    .callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+    .callout.danger strong { color: var(--danger); }
+    .callout.success { border-left-color: var(--success); background: var(--success-soft); }
+    .callout.success strong { color: var(--success); }
+
+    pre,
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    code {
+      padding: 0.12em 0.35em;
+      border-radius: 5px;
+      background: var(--surface-soft);
+      font-size: 0.9em;
+    }
+
+    pre {
+      overflow-x: auto;
+      margin: 16px 0;
+      padding: 19px;
+      border-radius: 12px;
+      background: var(--code);
+      color: var(--code-ink);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      tab-size: 2;
+    }
+
+    pre code { padding: 0; background: transparent; color: inherit; }
+
+    table {
+      width: 100%;
+      margin: 16px 0;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th,
+    td {
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+    }
+
+    ul,
+    ol { padding-left: 1.25rem; }
+
+    li + li { margin-top: 7px; }
+
+    .task {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 14px;
+      padding: 20px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .task:first-of-type { border-top: 0; }
+
+    .task-number {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-weight: 850;
+    }
+
+    .task h3 { margin: 0 0 5px; }
+    .task p { margin: 4px 0; }
+
+    .tag {
+      display: inline-block;
+      margin: 3px 4px 3px 0;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 750;
+    }
+
+    .status-required { color: var(--danger); font-weight: 800; }
+    .status-optional { color: var(--warning); font-weight: 800; }
+    .status-pass { color: var(--success); font-weight: 800; }
+
+    .flow {
+      white-space: pre;
+      text-align: left;
+    }
+
+    .checklist {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .checklist li {
+      position: relative;
+      padding-left: 30px;
+    }
+
+    .checklist li::before {
+      content: "□";
+      position: absolute;
+      left: 2px;
+      top: -1px;
+      color: var(--brand);
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .small { color: var(--muted); font-size: 0.86rem; }
+
+    .footer {
+      margin: 28px 0 6px;
+      padding: 22px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 1050px) {
+      .page { grid-template-columns: 1fr; }
+      aside { position: static; max-height: none; }
+      nav { columns: 2; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .page { padding: 12px; }
+      nav { columns: 1; }
+      .grid-2,
+      .grid-3,
+      .grid-4 { grid-template-columns: 1fr; }
+      section { padding: 22px 18px; }
+      .hero { border-radius: 16px; }
+      table { display: block; overflow-x: auto; }
+    }
+
+    @media print {
+      :root { color-scheme: light; }
+      body { background: #fff; color: #111; font-size: 10.5pt; }
+      .page { display: block; width: 100%; padding: 0; }
+      aside { display: none; }
+      .hero { color: #111; background: #fff; border: 2px solid #165dff; box-shadow: none; }
+      .hero p { color: #333; }
+      .chip { border-color: #888; background: #fff; }
+      section { break-inside: avoid-page; box-shadow: none; }
+      a { color: #111; text-decoration: none; }
+      pre { white-space: pre-wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <aside aria-label="Document navigation">
+      <p class="nav-title">Final plan</p>
+      <nav>
+        <a href="#outcome">1. Outcome</a>
+        <a href="#preconditions">2. Preconditions</a>
+        <a href="#architecture">3. Deployment model</a>
+        <a href="#contract">4. Configuration</a>
+        <a href="#cli">5. CLI contract</a>
+        <a href="#work">6. Work packages</a>
+        <a href="#data">7. Demo dataset</a>
+        <a href="#reconciliation">8. Reconciliation</a>
+        <a href="#failure-modes">9. Failure handling</a>
+        <a href="#tests">10. Test strategy</a>
+        <a href="#rollout">11. Rollout</a>
+        <a href="#acceptance">12. Acceptance</a>
+        <a href="#files">13. File map</a>
+        <a href="#scope">14. Scope boundary</a>
+        <a href="#closure">15. Audit closure</a>
+      </nav>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <p class="eyebrow">Governata seed repository · audited final plan</p>
+        <h1>Deployed-Server Privacy Demo Harness</h1>
+        <p>
+          Build one controlled harness that seeds a dedicated Demo tenant with a coherent Privacy
+          story through public APIs, verifies it in the API and UI, and proves a second run performs
+          no business-resource writes.
+        </p>
+        <div class="chips" aria-label="Plan characteristics">
+          <span class="chip">Baseline only</span>
+          <span class="chip">Dedicated tenant</span>
+          <span class="chip">Designated writer</span>
+          <span class="chip">Public APIs only</span>
+          <span class="chip">Synthetic data</span>
+          <span class="chip">Updated 22 July 2026</span>
+        </div>
+      </header>
+
+      <section id="outcome">
+        <h2>1. Outcome and definition of done</h2>
+        <p class="lede">
+          Add a Privacy-only command family to <code>governata_test_data/amds</code>. The resulting
+          binary runs from one designated server, creates a small presentation-ready dataset in a
+          dedicated resettable tenant, waits for asynchronous work, verifies exact state, and emits
+          redacted evidence.
+        </p>
+
+        <div class="grid-4">
+          <div class="card"><div class="metric">1</div><div class="metric-label">portable binary</div></div>
+          <div class="card"><div class="metric">4</div><div class="metric-label">operator commands</div></div>
+          <div class="card"><div class="metric">5</div><div class="metric-label">Privacy UI surfaces</div></div>
+          <div class="card"><div class="metric">0</div><div class="metric-label">direct platform DB writes</div></div>
+        </div>
+
+        <div class="callout success">
+          <strong>Done means:</strong> Inventory, RoPA, DSAR, DPIA, and Consent show one clean
+          synthetic story; the evidence bundle proves target, tenant, resource counts, IDs, states,
+          and links; and <code>apply --expect-no-changes</code> reports zero creates, updates,
+          lifecycle transitions, new jobs, or consent appends.
+        </div>
+
+        <h3>Baseline deliverables</h3>
+        <ul class="checklist">
+          <li>A secured PostgreSQL source with deterministic synthetic PII is reachable from the deployed connector worker.</li>
+          <li>One domain, one service catalogue, and one PostgreSQL connector are resolved or created.</li>
+          <li>The connector test, discovery, and Privacy scan complete and expose the expected five tables.</li>
+          <li>Three RoPA activities, four DSAR cases, two DPIAs, and three consent states form one subject graph.</li>
+          <li>API verification, a five-surface UI rehearsal, screenshots, a JSON report, and a checkpoint are archived.</li>
+          <li>A second apply proves no business-resource change.</li>
+        </ul>
+      </section>
+
+      <section id="preconditions">
+        <h2>2. Hard preconditions and ownership</h2>
+        <p class="lede">
+          These are release gates. The current public Privacy APIs do not provide a complete cleanup
+          path for RoPA, DSAR, and DPIA records, so the baseline must not apply to a shared or unknown tenant.
+        </p>
+
+        <div class="callout danger">
+          <strong>Dedicated tenant required:</strong> the platform owner supplies a tenant reserved
+          for <code>privacy-demo-v1</code> and confirms it is empty, resettable, or disposable.
+          Remote apply against the normal shared Demo tenant is unsupported. v1 has no
+          <code>--allow-shared-tenant</code> bypass.
+        </div>
+
+        <table>
+          <thead><tr><th>Precondition</th><th>Owner</th><th>Required evidence</th></tr></thead>
+          <tbody>
+            <tr><td>Dedicated Privacy Demo tenant</td><td>Platform owner</td><td>Tenant UUID, purpose, reset method, and initial inventory showing no unrelated Privacy records.</td></tr>
+            <tr><td>Single remote writer</td><td>Release owner</td><td>One named bastion or manually approved CI job. Laptops may probe, plan, and verify but not remotely apply.</td></tr>
+            <tr><td>Scoped service identity</td><td>IAM owner</td><td>Short-lived token with only the tenant and module permissions required by the baseline.</td></tr>
+            <tr><td>Connector-visible source</td><td>Infrastructure owner</td><td>Private DNS, restricted port, server certificate, CA chain, read-only user, and secret path.</td></tr>
+            <tr><td>Demo quality and approval</td><td>Privacy product owner</td><td>Wording/UI owner and a separate approver for the first remote plan.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Single-writer control</h3>
+        <ul>
+          <li><code>apply</code> requires <code>DEMO_WRITER_ID</code> and runs only on the designated writer.</li>
+          <li>Before any network write it atomically acquires a private profile lock containing writer, PID, run ID, host, tenant, and start time.</li>
+          <li>A live lock fails closed. A stale lock is archived only after inspection of the prior report and server state.</li>
+          <li>CI also uses a concurrency group keyed by normalized API host, tenant ID, and profile. The local lock is not a cross-host lock.</li>
+        </ul>
+      </section>
+
+      <section id="architecture">
+        <h2>3. Deployment and ordered data flow</h2>
+        <p class="lede">
+          The harness remains outside the platform and uses public APIs. The database connection is
+          made by the deployed connector worker, so laptop reachability and connector-type schema
+          validation do not prove source reachability.
+        </p>
+
+        <pre class="flow"><code>Operator laptop                       Designated bastion / approved CI
+  |                                     |
+  | probe / plan / verify only          | apply + writer lock
+  `------------------ HTTPS ------------v
+                              Governata API Gateway
+                                | tenant / domain / catalogue
+                                | persisted connector instance + test
+                                | discovery + Privacy scan
+                                ` RoPA / DSAR / DPIA / consent
+                                              |
+                                              v
+                                   Deployed connector worker
+                                              |
+                                              | PostgreSQL TLS, verify-full
+                                              v
+                                 Synthetic privacy-pii-source</code></pre>
+
+        <h3>Ordered mutation path</h3>
+        <ol>
+          <li>Re-probe API TLS, target identity, tenant scope, permissions, module routes, and connector type.</li>
+          <li>Reconcile the exact domain and service catalogue.</li>
+          <li>Reconcile the persisted PostgreSQL connector without exposing credentials in output.</li>
+          <li>Call <code>POST /unified-connectors/:id/test</code> and require a successful real connection test.</li>
+          <li>Run discovery and the Privacy scan; require expected tables and classification thresholds.</li>
+          <li>Only then reconcile RoPA, DSAR, DPIA, and consent records.</li>
+          <li>Read back exact state, complete the UI rehearsal, and prove a no-change rerun.</li>
+        </ol>
+
+        <div class="callout warning">
+          <strong>Probe boundary:</strong> <code>demo probe</code> validates source configuration,
+          TLS inputs, connector type presence, and platform reachability. It does not claim live
+          database reachability. That proof occurs during <code>apply</code> after the connector
+          exists and before discovery or Privacy business writes.
+        </div>
+
+        <p>
+          If a required public API is absent or differs, stop and track the gap separately. Do not
+          fall back to direct database writes, hidden endpoints, or fabricated success.
+        </p>
+      </section>
+
+      <section id="contract">
+        <h2>4. Remote configuration and security contract</h2>
+        <p class="lede">
+          Missing, ambiguous, or unsafe configuration stops before the first write. API TLS and
+          PostgreSQL TLS have separate trust inputs. Secrets come from environment variables or protected files.
+        </p>
+
+        <h3>Configuration reference</h3>
+        <table>
+          <thead><tr><th>Variable</th><th>Required</th><th>Meaning and rule</th></tr></thead>
+          <tbody>
+            <tr><td><code>API_GATEWAY</code></td><td class="status-required">Yes</td><td>Remote HTTPS API URL. Reject userinfo, fragments, unsupported schemes, and ambiguous paths.</td></tr>
+            <tr><td><code>TENANT_ID</code></td><td class="status-required">Yes</td><td>Approved dedicated-tenant UUID with no default.</td></tr>
+            <tr><td><code>TOKEN</code> or <code>TOKEN_FILE</code></td><td class="status-required">Yes</td><td>Short-lived bearer credential. A file must be private, regular, and not a symlink.</td></tr>
+            <tr><td><code>API_CA_CERT</code></td><td>No</td><td>Private API CA if needed. Insecure API TLS is forbidden.</td></tr>
+            <tr><td><code>DEMO_PROFILE</code></td><td>No</td><td>Defaults to embedded <code>privacy-demo-v1</code>.</td></tr>
+            <tr><td><code>DEMO_WRITER_ID</code></td><td class="status-required">Apply</td><td>Designated writer identity stored in lock, checkpoint, and report.</td></tr>
+            <tr><td><code>STATE_DIR</code></td><td class="status-required">Apply</td><td>Private mode <code>0700</code> directory for lock and checkpoint.</td></tr>
+            <tr><td><code>REPORT_DIR</code></td><td class="status-required">Yes</td><td>Private mode <code>0700</code> directory; files use mode <code>0600</code>.</td></tr>
+            <tr><td><code>PII_HOST</code> / <code>PII_PORT</code></td><td class="status-required">Yes</td><td>Connector-visible DNS/port. No remote localhost default.</td></tr>
+            <tr><td><code>PII_DB</code></td><td class="status-required">Yes</td><td>Source database. Defaults are local-mode only.</td></tr>
+            <tr><td><code>PII_USERNAME</code></td><td class="status-required">Yes</td><td>Generated read-only user; no hardcoded server credential.</td></tr>
+            <tr><td><code>PII_PASSWORD</code> or <code>PII_PASSWORD_FILE</code></td><td class="status-required">Yes</td><td>Secret-manager/protected-file delivery; never in manifest/report.</td></tr>
+            <tr><td><code>PII_SSL_MODE</code></td><td class="status-required">Remote</td><td><code>verify-full</code> is mandatory remotely.</td></tr>
+            <tr><td><code>PII_CA_CERT</code></td><td class="status-required">Remote</td><td>Source CA; certificate name must match <code>PII_HOST</code>.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Remote mutation gates</h3>
+        <ol>
+          <li>Print normalized API host, tenant, profile, manifest hash, and writer ID.</li>
+          <li>Require <code>--confirm-host</code> to match the normalized API hostname.</li>
+          <li>Require both <code>--confirm-tenant</code> and <code>--confirm-dedicated-tenant</code> to match <code>TENANT_ID</code>.</li>
+          <li>Require the writer lock and matching CI concurrency group.</li>
+          <li>Require an approved plan from the same host, tenant, profile, and manifest hash within the approval window.</li>
+          <li>Re-probe before writes and refuse target, authorization, or prerequisite drift.</li>
+        </ol>
+
+        <div class="callout danger">
+          <strong>No unsafe override:</strong> API certificate verification, PostgreSQL
+          <code>verify-full</code>, host confirmation, dedicated-tenant confirmation, and writer
+          restriction cannot be bypassed remotely.
+        </div>
+
+        <h3>Source hardening and redaction</h3>
+        <ul>
+          <li>Remove hardcoded <code>governata_ro/ro_pass123</code>; inject a generated read-only password.</li>
+          <li>Enable PostgreSQL server TLS and mount a certificate/key matching connector-visible DNS.</li>
+          <li>Bind privately and allow ingress only from connector workers. Grant read-only demo-schema access.</li>
+          <li>Never log auth headers, passwords, DSNs, connector bodies, samples, or full responses.</li>
+          <li>Scan error excerpts for secrets, emails, phones, card-like values, and seeded names before writing.</li>
+          <li>Use atomic rename; reject symlink destinations and unsafe file ownership or permissions.</li>
+        </ul>
+      </section>
+
+      <section id="cli">
+        <h2>5. CLI and portability contract</h2>
+        <p class="lede">
+          Extend <code>amds</code> with a <code>demo</code> command family. Dispatch becomes lazy so
+          demo commands do not require repository files. The baseline manifest is embedded with <code>go:embed</code>.
+        </p>
+
+        <div class="grid-2">
+          <div class="card"><h3><code>demo probe</code></h3><p>Read-only target, authorization, module, connector-type, and configuration checks.</p><p class="small">Does not claim live source reachability.</p></div>
+          <div class="card"><h3><code>demo plan</code></h3><p>Read-only, catalogue-scoped, fully paginated reconciliation and saved action plan.</p></div>
+          <div class="card"><h3><code>demo apply</code></h3><p>Designated-writer mutation with confirmations, lock, real connector test, checkpoints, and bounded polls.</p></div>
+          <div class="card"><h3><code>demo verify</code></h3><p>Read-only API assertions and an operator UI rehearsal checklist.</p></div>
+        </div>
+
+        <h3>Portability rules</h3>
+        <ul>
+          <li><code>privacy-demo-v1.json</code> is schema-validated and embedded in the binary.</li>
+          <li>An external <code>--manifest</code> must be reviewed; its SHA-256 is printed and stored in evidence.</li>
+          <li>Secrets and environment hostnames stay outside all manifests.</li>
+          <li>A release test copies the binary to a clean directory outside every repository.</li>
+        </ul>
+
+        <h3>Canonical remote flow</h3>
+        <pre><code>./amds demo probe --profile privacy-demo-v1
+
+./amds demo plan --profile privacy-demo-v1 \
+  --out ./reports/privacy-demo-plan.json
+
+./amds demo apply --profile privacy-demo-v1 \
+  --plan ./reports/privacy-demo-plan.json \
+  --confirm-host demo.governata.example \
+  --confirm-tenant "$TENANT_ID" \
+  --confirm-dedicated-tenant "$TENANT_ID"
+
+./amds demo verify --profile privacy-demo-v1 \
+  --report-dir ./reports/privacy-demo-final
+
+./amds demo apply --profile privacy-demo-v1 \
+  --plan ./reports/privacy-demo-plan.json \
+  --confirm-host demo.governata.example \
+  --confirm-tenant "$TENANT_ID" \
+  --confirm-dedicated-tenant "$TENANT_ID" \
+  --expect-no-changes</code></pre>
+
+        <h3>Exit codes</h3>
+        <table>
+          <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>0</code></td><td>Command and assertions passed.</td></tr>
+            <tr><td><code>2</code></td><td>Config, permission, confirmation, or lock error; no writes.</td></tr>
+            <tr><td><code>3</code></td><td>Probe, authorization, module, or prerequisite failure; no writes.</td></tr>
+            <tr><td><code>4</code></td><td>Ambiguous state, dirty tenant, stale plan, or catalogue-scope failure.</td></tr>
+            <tr><td><code>5</code></td><td>Apply failed/timed out; checkpoint identifies last confirmed phase.</td></tr>
+            <tr><td><code>6</code></td><td>Verification/UI evidence or no-change proof failed.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="work">
+        <h2>6. Implementation work packages</h2>
+        <p class="lede">Six packages deliver the complete baseline. Advanced Privacy workflows remain deferred.</p>
+
+        <div class="task"><div class="task-number">A</div><div>
+          <h3>Dedicated tenant and secured source foundation</h3>
+          <span class="tag">P1</span><span class="tag">Makefile</span><span class="tag">TLS</span>
+          <p>Add explicit source lifecycle targets, remove hardcoded credentials, add PostgreSQL TLS,
+            private binding, health checks, connector-visible addressing, and reset documentation.</p>
+          <p><strong>Exit:</strong> health proves five tables/row counts and read-only access; root docs no longer claim <code>make up</code> starts the source.</p>
+        </div></div>
+
+        <div class="task"><div class="task-number">B</div><div>
+          <h3>Strict client, lazy CLI, and embedded manifest</h3>
+          <span class="tag">P1</span><span class="tag">portability</span><span class="tag">security</span>
+          <p>Implement URL/auth/tenant handling, pagination, bounded bodies, typed errors, retry,
+            redaction, private atomic files, lazy startup, and embedded desired state.</p>
+          <p><strong>Exit:</strong> copied-binary tests pass; ambiguous POSTs reconcile before retry; no secret reaches output.</p>
+        </div></div>
+
+        <div class="task"><div class="task-number">C</div><div>
+          <h3>Read-only probe and plan</h3>
+          <span class="tag">P1</span><span class="tag">no writes</span><span class="tag">catalogue scoped</span>
+          <p>Probe target prerequisites and build a fully paginated plan using the resolved
+            <code>service_catalog_id</code> on every RoPA, DSAR, and DPIA list route; query consent
+            by exact subject and purpose.</p>
+          <p><strong>Exit:</strong> partial/duplicate matches, dirty/shared tenant, missing pages/permissions, and unsafe TLS inputs fail before writes.</p>
+        </div></div>
+
+        <div class="task"><div class="task-number">D</div><div>
+          <h3>Connector, real connection test, discovery, and scan</h3>
+          <span class="tag">P1</span><span class="tag">async</span><span class="tag">source gate</span>
+          <p>Acquire the lock, reconcile catalogue/connector, call the persisted connector test route,
+            then run discovery and scan with bounded polling.</p>
+          <p><strong>Exit:</strong> source test, expected tables, and classifications pass before business writes.</p>
+        </div></div>
+
+        <div class="task"><div class="task-number">E</div><div>
+          <h3>Baseline Privacy business records</h3>
+          <span class="tag">P1</span><span class="tag">RoPA</span><span class="tag">DSAR</span><span class="tag">DPIA</span><span class="tag">Consent</span>
+          <p>Reconcile curated records using identities the current APIs can reliably query. Separate
+            manifest-owned fields from server-owned lifecycle data.</p>
+          <p><strong>Exit:</strong> each story exists once; ambiguity fails with conflict IDs and no delete.</p>
+        </div></div>
+
+        <div class="task"><div class="task-number">F</div><div>
+          <h3>Verification, UI rehearsal, and evidence</h3>
+          <span class="tag">P1</span><span class="tag">presentation quality</span><span class="tag">no-change</span>
+          <p>Read exact API state, write JSON evidence/checklist, inspect five UI surfaces, capture
+            screenshots, and run the no-change apply.</p>
+          <p><strong>Exit:</strong> API, visual, redaction, and zero-write gates pass.</p>
+        </div></div>
+      </section>
+
+      <section id="data">
+        <h2>7. Presentation-ready demo dataset</h2>
+        <p class="lede">
+          Source and platform records form one subject graph. A presenter can move from source
+          customer to classified inventory, processing activity, request/assessment, and consent state.
+        </p>
+
+        <h3>Source inventory contract</h3>
+        <table>
+          <thead><tr><th>Table</th><th>Rows</th><th>Privacy story</th><th>Expected examples</th></tr></thead>
+          <tbody>
+            <tr><td><code>customers</code></td><td>7</td><td>Customer identity/contact</td><td>Name, email, phone, national ID, birth date, address</td></tr>
+            <tr><td><code>accounts</code></td><td>4</td><td>Financial accounts</td><td>Account number, IBAN, routing number, balance</td></tr>
+            <tr><td><code>orders</code></td><td>4</td><td>Payment/purchase history</td><td>Order date, amount, synthetic card/CVV</td></tr>
+            <tr><td><code>employees</code></td><td>3</td><td>Workforce privacy</td><td>Work email, national ID, passport, salary</td></tr>
+            <tr><td><code>support_tickets</code></td><td>2</td><td>PII in free text</td><td>Phone, card, address, national ID in body</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Stable identities</h3>
+        <table>
+          <thead><tr><th>Resource</th><th>Identity</th></tr></thead>
+          <tbody>
+            <tr><td>Profile</td><td><code>privacy-demo-v1</code></td></tr>
+            <tr><td>Domain</td><td><code>Customer Operations</code></td></tr>
+            <tr><td>Service catalogue</td><td><code>Privacy Demo - Customer Operations</code></td></tr>
+            <tr><td>Connector</td><td><code>privacy-demo-v1-postgresql-customer-operations</code></td></tr>
+            <tr><td>DSAR</td><td><code>PRIV-DEMO-DSAR-001</code> through <code>PRIV-DEMO-DSAR-004</code></td></tr>
+            <tr><td>Consent</td><td><code>customer:1</code>, <code>customer:2</code>, <code>customer:3</code></td></tr>
+          </tbody>
+        </table>
+
+        <h3>Subject graph</h3>
+        <table>
+          <thead><tr><th>Subject / assets</th><th>RoPA</th><th>DSAR or DPIA</th><th>Consent</th></tr></thead>
+          <tbody>
+            <tr><td>Alice Anderson, <code>customer:1</code>; customers, orders, support tickets</td><td>Customer Account &amp; Support Operations</td><td>DSAR-001, access at intake</td><td>Marketing granted</td></tr>
+            <tr><td>Bob Brown, <code>customer:2</code>; customers, accounts, orders</td><td>E-commerce Order Fulfilment</td><td>DSAR-002, identity verified; Payment Risk DPIA</td><td>Analytics withdrawn</td></tr>
+            <tr><td>Carol Clark, <code>customer:3</code>; customers, accounts</td><td>Customer Account &amp; Support Operations</td><td>DSAR-003, portability in collection</td><td>Service communications granted</td></tr>
+            <tr><td>Grace Gomez, <code>customer:7</code>; customers, orders</td><td>E-commerce Order Fulfilment</td><td>DSAR-004, deletion ready for review</td><td>No seeded event, intentionally</td></tr>
+            <tr><td>Synthetic employees; employees</td><td>Workforce Administration</td><td>Employee Analytics &amp; Reporting DPIA</td><td>Not applicable</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Content quality</h3>
+        <ul>
+          <li>Business-readable, sentence-cased, visually distinct names.</li>
+          <li>RoPA: owner, purpose, legal basis, categories, recipients, retention, and source links.</li>
+          <li>DSAR: synthetic requester context, request type, stage, dates, and concise notes.</li>
+          <li>DPIA: purpose, risks, mitigations, owners, scores, and meaningful state.</li>
+          <li>Consent: latest state, purpose, source, timestamp, and stable subject ID.</li>
+          <li>No raw seeded values in evidence beyond intentional product UI display.</li>
+        </ul>
+      </section>
+
+      <section id="reconciliation">
+        <h2>8. Catalogue-scoped reconciliation and safe reruns</h2>
+        <p class="lede">
+          Idempotency is deterministic reconciliation, not blind POST retry. Every RoPA, DSAR, and
+          DPIA list call uses the resolved <code>service_catalog_id</code> and traverses all pages.
+          Consent queries use exact subject and purpose and also traverse all pages.
+        </p>
+
+        <table>
+          <thead><tr><th>Resource</th><th>Lookup identity</th><th>Allowed action</th><th>Fail condition</th></tr></thead>
+          <tbody>
+            <tr><td>Domain</td><td>Exact normalized tenant name</td><td>Reuse/create</td><td>Multiple exact matches/conflict.</td></tr>
+            <tr><td>Catalogue</td><td>Exact name + domain ID</td><td>Reuse/create/update owned fields</td><td>Wrong domain/duplicate.</td></tr>
+            <tr><td>Connector</td><td>Exact profile name + PostgreSQL type</td><td>Reuse/create/update config hash</td><td>Type mismatch/duplicate.</td></tr>
+            <tr><td>Discovery/scan</td><td>Connector + stable job name + desired hash</td><td>Reuse success/start one job</td><td>Unknown active job/unexpected assets.</td></tr>
+            <tr><td>RoPA</td><td>Catalogue ID + exact normalized name</td><td>Reuse/create/update owned fields</td><td>Zero-or-one invariant/scope conflict.</td></tr>
+            <tr><td>DSAR</td><td>Unique case ID + catalogue</td><td>Reuse/create/advance</td><td>Requester/catalogue conflict.</td></tr>
+            <tr><td>DPIA</td><td>Catalogue ID + exact normalized name</td><td>Reuse/create/update owned fields</td><td>Zero-or-one invariant/scope conflict.</td></tr>
+            <tr><td>Consent</td><td>Subject + purpose + latest event</td><td>Append only if state differs</td><td>Contradictory latest events.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout warning">
+          <strong>No invented external keys:</strong> RoPA and DPIA do not expose a reliable
+          external-key uniqueness contract. v1 uses a dedicated tenant, mandatory catalogue scope,
+          exact names, full pagination, one writer, and fail-closed duplicate detection. Platform
+          external keys are future hardening.
+        </div>
+
+        <pre><code>not found                         -> CREATE
+one exact match, desired state    -> REUSE
+one exact match, managed drift    -> UPDATE managed fields
+server-owned lifecycle metadata   -> SKIP those fields
+multiple / partial / wrong scope  -> FAIL before mutation
+POST outcome unknown              -> re-read by stable identity before retry</code></pre>
+
+        <ul>
+          <li>Follow page/limit or cursor to the terminal page. First-page-only matching is a failure.</li>
+          <li>Do not use tenant-wide aggregate mode for adoption. Report scope, pages, items inspected, and selected IDs.</li>
+          <li>Checkpoint each resource/job with host, tenant, catalogue, profile, hashes, version, writer, run ID, and IDs.</li>
+          <li>Server state is authoritative; checkpoints cannot authorize stale or cross-target mutation.</li>
+          <li><code>--expect-no-changes</code> permits reads/polls/timestamps/REUSE/SKIP and fails on create, update, transition, new job, or consent POST.</li>
+        </ul>
+      </section>
+
+      <section id="failure-modes">
+        <h2>9. Failure handling and recovery</h2>
+        <p class="lede">A partial run must be safe to inspect and rerun from server truth.</p>
+        <table>
+          <thead><tr><th>Failure</th><th>Immediate response</th><th>Recovery</th></tr></thead>
+          <tbody>
+            <tr><td>DNS/API TLS/auth</td><td>Stop in probe; no writes.</td><td>Fix target, CA, or credential.</td></tr>
+            <tr><td>Wrong confirmations</td><td>Exit 2 before lock/write.</td><td>Review target; no bypass.</td></tr>
+            <tr><td>Shared/dirty tenant</td><td>Exit 4 with scoped conflicts.</td><td>Reset/provision dedicated tenant.</td></tr>
+            <tr><td>Writer lock held</td><td>Exit 2; no network mutation.</td><td>Inspect prior run; archive confirmed stale lock.</td></tr>
+            <tr><td>Connector test fails</td><td>Stop before downstream work.</td><td>Fix DNS, firewall, credential, DB, CA, or name.</td></tr>
+            <tr><td>POST timeout</td><td>Mark unknown; do not repeat.</td><td>Re-list exact scope and reconcile.</td></tr>
+            <tr><td>Async failure/timeout</td><td>Record ID/state/deadline/redacted reason.</td><td>Fix cause and reuse earlier success.</td></tr>
+            <tr><td>429/transient 5xx read</td><td>Retry-After + bounded backoff.</td><td>Resume or exit with checkpoint.</td></tr>
+            <tr><td>Duplicate/ambiguous</td><td>Fail; no choose/overwrite/delete.</td><td>Reset tenant or resolve externally.</td></tr>
+            <tr><td>Interrupted process</td><td>Preserve checkpoint, safely release lock.</td><td>Re-plan and re-read server state.</td></tr>
+            <tr><td>API/UI verification failure</td><td>Demo is not ready.</td><td>Correct, re-plan, and re-verify.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="tests">
+        <h2>10. Test strategy and release gates</h2>
+        <p class="lede">
+          Cover source security, copied-binary portability, catalogue scope, pagination, writer
+          behavior, reflected-PII redaction, dirty tenants, and UI quality.
+        </p>
+
+        <h3>Required automated coverage</h3>
+        <div class="grid-3">
+          <div class="card"><h3>Configuration/files</h3><ul><li>URL/confirmations</li><li>tenant/writer gates</li><li>API/source TLS split</li><li>file modes/symlinks</li><li>manifest hashes</li></ul></div>
+          <div class="card"><h3>Reconciliation</h3><ul><li>catalogue scope</li><li>multi-page traversal</li><li>zero/one/duplicate</li><li>ambiguous POST</li><li>latest consent ordering</li></ul></div>
+          <div class="card"><h3>Security/resilience</h3><ul><li>lock contention</li><li>HTTP error matrix</li><li>body/poll limits</li><li>secret/reflected-PII redaction</li><li>atomic private files</li></ul></div>
+        </div>
+
+        <h3>Required local E2E scenarios</h3>
+        <ol>
+          <li>Clean baseline and exact verify.</li>
+          <li>No-change rerun with zero writes/jobs.</li>
+          <li>Copied binary outside repository.</li>
+          <li>Broken source DNS/port/TLS fails at connector test before downstream writes.</li>
+          <li>Interrupted run after connector creation and scan start resumes without duplicates.</li>
+          <li>Concurrent processes: one fails before network writes.</li>
+          <li>Dirty/duplicate tenant state fails in plan.</li>
+          <li>Owned record beyond page one is reused.</li>
+          <li>Seeded PII reflected in error remains absent from output.</li>
+          <li>Under-scoped token reports exact missing capability.</li>
+        </ol>
+
+        <h3>UI rehearsal gate</h3>
+        <table>
+          <thead><tr><th>Surface</th><th>Checks</th><th>Evidence</th></tr></thead>
+          <tbody>
+            <tr><td>Inventory</td><td>Five tables, readable assets, useful classifications.</td><td>List + detail screenshots.</td></tr>
+            <tr><td>RoPA</td><td>Three activities with owner, purpose, basis, retention, links.</td><td>List + detail screenshots.</td></tr>
+            <tr><td>DSAR</td><td>Four cases with distinct type/stage and readable requester.</td><td>List + detail screenshots.</td></tr>
+            <tr><td>DPIA</td><td>Two assessments with risk, mitigation, owner, status.</td><td>List + detail screenshots.</td></tr>
+            <tr><td>Consent</td><td>Three latest states, including one withdrawal.</td><td>List screenshot.</td></tr>
+          </tbody>
+        </table>
+        <p>Fail for duplicates, blank critical fields, untranslated keys, clipped names, raw UUID labels, broken links, or presentation-viewport overflow.</p>
+
+        <h3>Build gate</h3>
+        <pre><code>cd governata_test_data/amds
+go test ./...
+go vet ./...
+go build -trimpath -o ../bin/amds .
+
+portable_dir="$(mktemp -d)"
+cd "$portable_dir"
+/absolute/path/to/governata_test_data/bin/amds demo probe --help
+/absolute/path/to/governata_test_data/bin/amds demo plan --help
+/absolute/path/to/governata_test_data/bin/amds demo apply --help
+/absolute/path/to/governata_test_data/bin/amds demo verify --help</code></pre>
+
+        <p>Writes are sequential and dependency-ordered. Every request, page loop, retry, and poll has a deadline and maximum count. This is a correctness harness, not a load test.</p>
+      </section>
+
+      <section id="rollout">
+        <h2>11. Rollout and deployment-day runbook</h2>
+        <p class="lede">
+          Release in three increments. First remote mutation follows local E2E and human approval of
+          a saved plan for the exact host, tenant, catalogue, and manifest.
+        </p>
+
+        <div class="grid-3">
+          <div class="card"><h3>1. Safety shell</h3><p>Packages A-C: secured source, strict client, lazy CLI, embedded manifest, probe, and plan.</p><p class="status-pass">Gate: read-only, portable, scoped plan.</p></div>
+          <div class="card"><h3>2. Local baseline</h3><p>Packages D-F on a disposable tenant with failures, UI checklist, and no-change rerun.</p><p class="status-pass">Gate: local E2E and copied binary pass.</p></div>
+          <div class="card"><h3>3. Demo rehearsal</h3><p>Deploy, approve, apply, verify, rehearse UI, and rerun.</p><p class="status-pass">Gate: Privacy/release owner sign-off.</p></div>
+        </div>
+
+        <h3>Deployment-day checklist</h3>
+        <ol class="checklist">
+          <li>Record tenant/reset method, service identity, Demo hostname, writer, Privacy owner, and approver.</li>
+          <li>Archive initial catalogue-scoped inventory proving no unrelated Privacy records.</li>
+          <li>Deploy source with generated read-only credentials, PostgreSQL TLS, private DNS, and restricted ingress.</li>
+          <li>Validate source health locally without claiming connector reachability.</li>
+          <li>Run build gate, checksum binary, and copy only binary plus approved CA/secret files to writer.</li>
+          <li>Create private state/report directories and load secrets.</li>
+          <li>Run <code>demo probe</code>; resolve all failures.</li>
+          <li>Run/approve <code>demo plan</code>: host, tenant, scope, manifest hash, actions, and zero ambiguity.</li>
+          <li>Run <code>demo apply</code> with all confirmations; connector test gates downstream work.</li>
+          <li>Run <code>demo verify</code> and compare exact API state with manifest.</li>
+          <li>Rehearse scoped Inventory, RoPA, DSAR, DPIA, Consent and capture screenshots.</li>
+          <li>Run <code>demo apply --expect-no-changes</code>; require zero writes.</li>
+          <li>Archive plan, report, checkpoint, UI result, screenshots, checksums, hash, and approvals.</li>
+        </ol>
+
+        <div class="callout warning">
+          <strong>Approval boundary:</strong> laptops may probe, plan, and verify. Remote apply runs
+          only on the designated writer from a human-approved plan. Do not schedule the first seed unattended.
+        </div>
+      </section>
+
+      <section id="acceptance">
+        <h2>12. Acceptance criteria and proof package</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Safety and operation</h3>
+            <ul class="checklist">
+              <li>Dedicated resettable tenant and writer documented.</li>
+              <li>API/source TLS pass without bypass.</li>
+              <li>Real connector test passes before downstream writes.</li>
+              <li>All scope-required Privacy lookups use the catalogue; consent uses exact subject/purpose; every list is paginated.</li>
+              <li>No platform DB/internal route/cleanup delete.</li>
+              <li>No secrets or unintended raw PII in artifacts.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Functional and presentation</h3>
+            <ul class="checklist">
+              <li>Five expected tables/classifications.</li>
+              <li>Exactly three coherent RoPAs.</li>
+              <li>Exactly four staged DSARs.</li>
+              <li>Exactly two risk/mitigation DPIAs.</li>
+              <li>Three latest consent states with one withdrawal.</li>
+              <li>No duplicates, broken links, blank critical fields, untranslated keys, clipping, or ID-label regression.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>No-change proof</h3>
+        <p>The final rerun reports <code>CREATE=0</code>, <code>UPDATE=0</code>, <code>TRANSITION=0</code>, <code>NEW_JOB=0</code>, and <code>CONSENT_APPEND=0</code>. Reads, polls, timestamps, REUSE, and SKIP are allowed.</p>
+
+        <h3>Evidence bundle</h3>
+        <ul>
+          <li>Approved plan JSON and final verification JSON.</li>
+          <li>Host, tenant/catalogue IDs, writer, binary version/checksum, and manifest SHA-256.</li>
+          <li>Action counts, resource IDs/names/states, pages inspected, and async terminal states.</li>
+          <li>Private checkpoint, UI result, and five-surface screenshots.</li>
+          <li>First-apply approval and final Privacy/release owner sign-off.</li>
+        </ul>
+      </section>
+
+      <section id="files">
+        <h2>13. Planned file map</h2>
+        <table>
+          <thead><tr><th>Path</th><th>Planned change</th></tr></thead>
+          <tbody>
+            <tr><td><code>governata_test_data/Makefile</code></td><td>Privacy source lifecycle/health and harness targets.</td></tr>
+            <tr><td><code>governata_test_data/README.md</code></td><td>Correct stale <code>make up</code> instructions and link runbook.</td></tr>
+            <tr><td><code>governata_test_data/amds/main.go</code></td><td>Lazy demo dispatch; preserve existing commands.</td></tr>
+            <tr><td><code>governata_test_data/amds/api_client.go</code> + tests</td><td>Strict client, pagination, retry, limits, errors, redaction.</td></tr>
+            <tr><td><code>governata_test_data/amds/demo.go</code> + tests</td><td>CLI/config, confirmations, lock, phases, checkpoints, reports.</td></tr>
+            <tr><td><code>governata_test_data/amds/demo_privacy.go</code> + tests</td><td>Scoped connector/test/discovery/scan and Privacy reconciliation.</td></tr>
+            <tr><td><code>governata_test_data/seed/privacy/privacy-demo-v1.json</code></td><td>Embedded desired state without secrets/addresses.</td></tr>
+            <tr><td><code>governata_test_data/seed/privacy/pii-source.sql</code></td><td>Keep rows; remove hardcoded server credential and split privileges.</td></tr>
+            <tr><td><code>governata_test_data/test-infra/docker-compose.yaml</code></td><td>TLS, secret injection, private binding, cert mounts, health.</td></tr>
+            <tr><td><code>governata_test_data/seed/privacy/README.md</code></td><td>Secure lifecycle, address, TLS, row counts, reset, troubleshooting.</td></tr>
+            <tr><td><code>governata_test_data/docs/privacy-demo-harness-runbook.md</code></td><td>Commands, approvals, UI, recovery, evidence, sign-off.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <strong>Future platform trigger:</strong> shared-tenant or multi-writer support requires a
+          separate platform change for first-class external keys/uniqueness and cleanup APIs. Do not
+          hide that requirement in harness-side matching.
+        </div>
+      </section>
+
+      <section id="scope">
+        <h2>14. Explicit scope boundary</h2>
+        <table>
+          <thead><tr><th>Deferred item</th><th>Reason</th></tr></thead>
+          <tbody>
+            <tr><td>Shared/dirty tenant apply</td><td>No safe complete cleanup in current public Privacy APIs.</td></tr>
+            <tr><td>Automatic platform cleanup</td><td>Reset dedicated tenant outside harness.</td></tr>
+            <tr><td>Direct DB/internal routes</td><td>Bypasses public contract and safety boundary.</td></tr>
+            <tr><td>Multi-host/laptop writers</td><td>RoPA/DPIA lack external-key uniqueness; v1 lock is local.</td></tr>
+            <tr><td>Generic multi-module framework</td><td>Generalize after a second module.</td></tr>
+            <tr><td>Advanced Privacy workflows</td><td>Breach, cookie, vendor risk, retention, policy, publication/export, and shared settings are not baseline requirements.</td></tr>
+            <tr><td>Elaborate HTML reporting</td><td>Use JSON evidence, UI checklist, and screenshots.</td></tr>
+            <tr><td>Appliance-scale/load testing</td><td>Small correctness dataset is enough.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout success">
+          <strong>Implementation start:</strong> complete Increment 1, then run a real read-only
+          probe and catalogue-scoped plan against the dedicated Demo tenant. Keep remote mutation
+          disabled until approval and local Increment 2 success.
+        </div>
+      </section>
+
+      <section id="closure">
+        <h2>15. Audit findings closed by this plan</h2>
+        <table>
+          <thead><tr><th>Audit finding</th><th>Final decision</th></tr></thead>
+          <tbody>
+            <tr><td>No safe shared-tenant cleanup</td><td>Dedicated resettable tenant; shared apply excluded.</td></tr>
+            <tr><td>Probe cannot prove source reachability</td><td>Persisted connector instance test gates downstream work.</td></tr>
+            <tr><td>Source security incomplete</td><td>Full variables, generated read-only credential, verify-full TLS, private binding, CA/cert, firewall.</td></tr>
+            <tr><td>RoPA/DPIA concurrency unsafe</td><td>One writer, local lock, CI concurrency, exact identities, duplicate failure.</td></tr>
+            <tr><td>Privacy routes require scope</td><td>Resolved service catalogue ID on RoPA/DSAR/DPIA, exact subject/purpose for consent, and full pagination.</td></tr>
+            <tr><td>Binary repository-dependent</td><td>Lazy init, embedded manifest, copied-binary test.</td></tr>
+            <tr><td>API checks miss demo quality</td><td>Subject graph, UI rehearsal, screenshots, visual failure checks.</td></tr>
+            <tr><td>Baseline mixed with advanced scope</td><td>Ship only connector/scan, RoPA, DSAR, DPIA, consent, verify, UI, rerun.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="footer">
+        Final audited implementation plan · Governata Privacy demo harness · 22 July 2026
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

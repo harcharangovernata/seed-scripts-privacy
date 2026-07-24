@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
+# LEGACY LOCAL SEED: additive and not safe for deployed Demo tenants.
+# Use scripts/demo/privacy-demo.sh for remote plan/apply/verify.
 # seed-privacy-full.sh
 #
-# Comprehensive privacy-module seeder. Superset of seed-privacy-demo-data.sh:
-# seeds EVERY entity the privacy API exposes AND walks records through their
-# workflow states (DPO approval, DSAR lifecycle, steward finding validation),
-# so a fresh deployment has realistic data in every screen — not just drafts.
+# Broad legacy privacy-module seeder. It covers the entities and workflow
+# versions that existed when this script was written; it is not an exhaustive
+# contract for the current Privacy API.
 #
 # Covers: RoPA (+ structured recipients + cross-border transfers + DPO approve/publish) ·
 #         DSAR (+ full lifecycle to completed) ·

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# LEGACY LOCAL SETUP: retained for local development only.
+# Use scripts/demo/privacy-demo.sh for remote plan/apply/verify.
 # create-local-db.sh
 #
 # Creates a local PostgreSQL database in Docker, seeded with realistic

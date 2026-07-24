@@ -1,0 +1,27 @@
+{
+  "name": "@governata/privacy-playwright-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remote-safe Privacy demo data reconciliation and deployed Playwright verification.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "demo:plan": "bash scripts/demo/privacy-demo.sh plan",
+    "demo:apply": "bash scripts/demo/privacy-demo.sh apply",
+    "demo:verify": "bash scripts/demo/privacy-demo.sh verify",
+    "typecheck": "tsc -p tsconfig.e2e.json --noEmit",
+    "test:unit": "vitest run tests/unit tests/fake-server",
+    "test:shell": "bash tests/shell/privacy-demo.test.sh",
+    "demo-unit": "npm run typecheck && npm run test:unit && npm run test:shell"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "zod": "^4.0.0"
+  }
+}

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# LEGACY LOCAL SEED: retained for local development only.
+# Use scripts/demo/privacy-demo.sh for remote plan/apply/verify.
 # seed-privacy-demo-data.sh
 #
 # Seeds demo RoPA activities, DSAR cases and DPIA assessments into the Privacy

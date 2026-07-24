@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
+# LEGACY LOCAL INTEGRATION ORCHESTRATION: additive, environment-specific, and retained for compatibility.
+# Use scripts/demo/privacy-demo.sh for remote plan/apply/verify.
 # seed-privacy-server.sh
 #
-# One command for the whole privacy demo on a server, in the right order:
+# Historical orchestration for one particular local/server development layout:
 #
 #   LANE A  bring up the am_privacy_demo scannable PII source (governata_test_data)
 #           — the reproducible, server-hosted replacement for the old throwaway

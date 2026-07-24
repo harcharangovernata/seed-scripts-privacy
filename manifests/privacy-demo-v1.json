@@ -1,0 +1,200 @@
+{
+  "id": "privacy-demo-v1",
+  "version": 1,
+  "systems": [
+    {
+      "key": "system.customer-crm",
+      "name": "Customer CRM",
+      "type": "saas",
+      "description": "Customer profiles, preferences, and support relationships.",
+      "datasets": [
+        {
+          "key": "dataset.customer-profiles",
+          "name": "customer_profiles",
+          "type": "table",
+          "fields": [
+            { "key": "field.customer-name", "name": "full_name", "dataType": "text", "category": "PII.Name", "status": "validated", "notes": "Demo steward-confirmed customer name." },
+            { "key": "field.customer-email", "name": "email", "dataType": "text", "category": "PII.Email", "status": "validated", "notes": "Demo steward-confirmed customer email." },
+            { "key": "field.customer-phone", "name": "phone", "dataType": "text", "category": "PII.Phone", "status": "pending", "notes": "Pending steward review for demo presentation." },
+            { "key": "field.customer-address", "name": "home_address", "dataType": "text", "category": "PII.Address", "status": "rejected", "notes": "Synthetic rejection demonstrates the steward workflow." }
+          ]
+        },
+        {
+          "key": "dataset.support-cases",
+          "name": "support_cases",
+          "type": "table",
+          "fields": [
+            { "key": "field.support-body", "name": "case_body", "dataType": "text", "category": "PII.Email", "status": "validated", "notes": "Free-text support content can contain contact data." }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "system.payments-platform",
+      "name": "Payments Platform",
+      "type": "api",
+      "description": "Payment authorization, settlement, and refund processing.",
+      "datasets": [
+        {
+          "key": "dataset.payment-transactions",
+          "name": "payment_transactions",
+          "type": "table",
+          "fields": [
+            { "key": "field.payment-account", "name": "account_number", "dataType": "text", "category": "PII.FinancialAccount", "status": "validated" },
+            { "key": "field.payment-iban", "name": "iban", "dataType": "text", "category": "PII.IBAN", "status": "validated" },
+            { "key": "field.payment-card", "name": "payment_card", "dataType": "text", "category": "PCI.CreditCard", "status": "pending" }
+          ]
+        },
+        {
+          "key": "dataset.refund-requests",
+          "name": "refund_requests",
+          "type": "table",
+          "fields": [
+            { "key": "field.refund-email", "name": "requester_email", "dataType": "text", "category": "PII.Email", "status": "validated" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "system.hr-information-system",
+      "name": "HR Information System",
+      "type": "database",
+      "description": "Employee directory and statutory workforce records.",
+      "datasets": [
+        {
+          "key": "dataset.employee-directory",
+          "name": "employee_directory",
+          "type": "table",
+          "fields": [
+            { "key": "field.employee-national-id", "name": "national_id", "dataType": "text", "category": "PII.NationalID", "status": "validated" },
+            { "key": "field.employee-passport", "name": "passport", "dataType": "text", "category": "PII.Passport", "status": "rejected" }
+          ]
+        }
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "key": "notice.customer-account-lifecycle",
+      "purpose": "Manage customer accounts and provide contracted services",
+      "effectiveAt": "2026-01-01T00:00:00Z",
+      "notes": "Privacy demo disclosure for the published customer-account activity."
+    }
+  ],
+  "ropas": [
+    {
+      "key": "ropa.customer-account-lifecycle",
+      "name": "Customer Account Lifecycle",
+      "description": "Create, maintain, support, and close customer accounts.",
+      "purpose": "Manage customer accounts and provide contracted services",
+      "legalBasis": "contract",
+      "dataCategories": ["personal_data"],
+      "dataSubjects": ["customers"],
+      "recipients": [{ "name": "Customer Operations", "scope": "in_kingdom", "recipientType": "internal", "country": "SA" }],
+      "retentionPeriodDays": 730,
+      "securityMeasures": ["encryption_at_rest", "encryption_in_transit", "rbac", "audit_logging"],
+      "noticeKey": "notice.customer-account-lifecycle",
+      "target": "published"
+    },
+    {
+      "key": "ropa.payment-processing",
+      "name": "Payment Processing",
+      "description": "Authorize and settle customer payments and refunds.",
+      "purpose": "Process orders and settle card payments",
+      "legalBasis": "contract",
+      "dataCategories": ["PCI.CreditCard", "PII.FinancialAccount"],
+      "dataSubjects": ["customers"],
+      "recipients": [{ "name": "Local Acquiring Bank", "scope": "in_kingdom", "recipientType": "processor", "country": "SA" }],
+      "retentionPeriodDays": 365,
+      "securityMeasures": ["encryption_at_rest", "encryption_in_transit", "rbac", "key_management", "audit_logging"],
+      "dpiaKey": "dpia.payment-processing",
+      "highRiskAttestation": true,
+      "target": "draft"
+    },
+    {
+      "key": "ropa.customer-support",
+      "name": "Customer Support Operations",
+      "description": "Resolve customer enquiries and service incidents.",
+      "purpose": "Provide customer support and resolve service issues",
+      "legalBasis": "legitimate_interest",
+      "dataCategories": ["personal_data"],
+      "dataSubjects": ["customers"],
+      "recipients": [{ "name": "Support Team", "scope": "in_kingdom", "recipientType": "internal", "country": "SA" }],
+      "retentionPeriodDays": 365,
+      "securityMeasures": ["encryption_at_rest", "rbac", "audit_logging"],
+      "target": "draft"
+    },
+    {
+      "key": "ropa.ecommerce-order-fulfilment",
+      "name": "E-commerce Order Fulfilment",
+      "description": "Pick, dispatch, deliver, and support customer orders.",
+      "purpose": "Fulfil customer orders and provide delivery updates",
+      "legalBasis": "contract",
+      "dataCategories": ["personal_data", "PII.Address"],
+      "dataSubjects": ["customers"],
+      "recipients": [{ "name": "Order Operations", "scope": "in_kingdom", "recipientType": "internal", "country": "SA" }],
+      "retentionPeriodDays": 365,
+      "securityMeasures": ["encryption_at_rest", "encryption_in_transit", "rbac", "audit_logging"],
+      "target": "draft"
+    },
+    {
+      "key": "ropa.workforce-administration",
+      "name": "Workforce Administration",
+      "description": "Administer employee records, benefits, and statutory obligations.",
+      "purpose": "Administer workforce records and statutory obligations",
+      "legalBasis": "legal_obligation",
+      "dataCategories": ["personal_data"],
+      "dataSubjects": ["employees"],
+      "recipients": [{ "name": "People Operations", "scope": "in_kingdom", "recipientType": "internal", "country": "SA" }],
+      "retentionPeriodDays": 1825,
+      "securityMeasures": ["encryption_at_rest", "rbac", "mfa_privileged", "audit_logging", "retention_enforcement"],
+      "target": "draft"
+    }
+  ],
+  "dpias": [
+    {
+      "key": "dpia.payment-processing",
+      "name": "Payment Processing Risk Assessment",
+      "description": "Risk assessment for payment-card and financial-account processing.",
+      "ropaKey": "ropa.payment-processing",
+      "target": "published",
+      "assessment": { "likelihood": 3, "impact": 4 },
+      "risks": [
+        {
+          "key": "risk.payment-breach",
+          "description": "Payment-card data breach exposes customer financial information.",
+          "likelihood": 3,
+          "impact": 4,
+          "mitigations": [
+            { "key": "mitigation.tokenization", "description": "Tokenize payment-card numbers at ingress and retain only last-four digits.", "status": "implemented" },
+            { "key": "mitigation.asv-scan", "description": "Run quarterly PCI-DSS vulnerability scans of the cardholder environment.", "status": "in_progress" },
+            { "key": "mitigation.analytics-encryption", "description": "Extend field-level encryption to the analytics replica.", "status": "planned" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "dpia.workforce",
+      "name": "Workforce Privacy Assessment",
+      "description": "Assessment for employee identity and statutory workforce records.",
+      "target": "draft",
+      "assessment": { "likelihood": 2, "impact": 3 },
+      "risks": [
+        {
+          "key": "risk.workforce-access",
+          "description": "Excessive workforce-record access exposes employee identifiers.",
+          "likelihood": 2,
+          "impact": 3,
+          "mitigations": [{ "key": "mitigation.workforce-rbac", "description": "Quarterly review of privileged People Operations access.", "status": "planned" }]
+        }
+      ]
+    }
+  ],
+  "dsars": [
+    { "key": "dsar.alice-access", "caseId": "DEMO-DSAR-ALICE-ACCESS", "requestType": "access", "requesterName": "Alice Anderson", "requesterEmail": "alice@example.com", "target": "completed" },
+    { "key": "dsar.bob-erasure", "caseId": "DEMO-DSAR-BOB-ERASURE", "requestType": "erasure", "requesterName": "Bob Brown", "requesterEmail": "bob@example.com", "target": "identity_verified" },
+    { "key": "dsar.carol-portability", "caseId": "DEMO-DSAR-CAROL-PORTABILITY", "requestType": "portability", "requesterName": "Carol Clark", "requesterEmail": "carol@example.com", "target": "data_collection" },
+    { "key": "dsar.grace-rectification", "caseId": "DEMO-DSAR-GRACE-RECTIFICATION", "requestType": "rectification", "requesterName": "Grace Gomez", "requesterEmail": "grace.gomez@example.com", "target": "review" }
+  ],
+  "settingsValidationGroup": "general"
+}

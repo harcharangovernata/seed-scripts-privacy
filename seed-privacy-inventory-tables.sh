@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# LEGACY LOCAL SEED: writes directly to a development database.
+# Use scripts/demo/privacy-demo.sh for remote plan/apply/verify.
 # seed-privacy-inventory-tables.sh
 #
 # Adds more "tables" (datasets) to the Personal Data Inventory tree so the
@@ -11,9 +13,8 @@
 #                 in the Inventory list without it.
 #   • Fields    → inserted via psql      (privacy_field has NO create endpoint; it
 #                 is normally filled by a scan, which fails on a local pii-source.
-#                 privacy_field is a LEAF table — no workflow / state machine — so
-#                 a direct INSERT is safe, unlike the RoPA/DPIA/DSAR workflow
-#                 tables which must go through the API.)
+#                 direct INSERTs are retained only for disposable local databases;
+#                 they are unsupported for deployed environments.)
 #
 # What persists vs what doesn't:
 #   • Table + column STRUCTURE (name, data_type, PK, nullable) persists — this is

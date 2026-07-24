@@ -1,0 +1,12 @@
+node_modules/
+.auth/
+playwright-report/
+test-results/
+*.log
+.env
+.env.local
+.privacy-demo-local/
+.secrets/
+.DS_Store
+dist/
+.gstack/
