@@ -94,6 +94,33 @@ export DEMO_PASSWORD_FILE="$PASSWORD_FILE"
 unset DEMO_ACCESS_TOKEN_FILE
 
 : >"$FAKE_NPX_LOG"
+export DEMO_TENANT_ID="00000000-0000-4000-8000-000000000001"
+export DEMO_SERVICE_CATALOGUE_ID="00000000-0000-4000-8000-000000000002"
+export DEMO_RESET_CONTRACT="$TEST_ROOT/reset.json"
+export DEMO_WRITER_RESERVATION="$TEST_ROOT/reservation.json"
+printf '{}\n' >"$DEMO_RESET_CONTRACT"
+printf '{}\n' >"$DEMO_WRITER_RESERVATION"
+chmod 600 "$DEMO_RESET_CONTRACT" "$DEMO_WRITER_RESERVATION"
+if "$SCRIPT" policies-v1 \
+  --run-id unsafe \
+  --confirm-host demo.example.test \
+  --confirm-tenant "$DEMO_TENANT_ID" \
+  --confirm-demo-tenant "$DEMO_TENANT_ID" >/dev/null 2>&1; then
+  echo "unsafe Policies V1 run ID unexpectedly succeeded" >&2
+  exit 1
+fi
+[[ ! -s "$FAKE_NPX_LOG" ]]
+
+"$SCRIPT" policies-v1 \
+  --run-id run_20260727 \
+  --confirm-host demo.example.test \
+  --confirm-tenant "$DEMO_TENANT_ID" \
+  --confirm-demo-tenant "$DEMO_TENANT_ID" >/dev/null 2>&1
+grep -q 'playwright test --project=policies-v1' "$FAKE_NPX_LOG"
+AUTH_PATH="$(head -n 1 "$FAKE_NPX_LOG" | cut -f1)"
+[[ ! -d "$(dirname "$AUTH_PATH")" ]]
+
+: >"$FAKE_NPX_LOG"
 export FAKE_SIGNAL_PARENT=1
 if "$SCRIPT" plan >/dev/null 2>&1; then
   echo "signal-interrupted child unexpectedly succeeded" >&2

@@ -11,6 +11,7 @@
     "demo:plan": "bash scripts/demo/privacy-demo.sh plan",
     "demo:apply": "bash scripts/demo/privacy-demo.sh apply",
     "demo:verify": "bash scripts/demo/privacy-demo.sh verify",
+    "demo:policies-v1": "bash scripts/demo/privacy-demo.sh policies-v1",
     "typecheck": "tsc -p tsconfig.e2e.json --noEmit",
     "test:unit": "vitest run tests/unit tests/fake-server",
     "test:shell": "bash tests/shell/privacy-demo.test.sh",

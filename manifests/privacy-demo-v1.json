@@ -196,5 +196,85 @@
     { "key": "dsar.carol-portability", "caseId": "DEMO-DSAR-CAROL-PORTABILITY", "requestType": "portability", "requesterName": "Carol Clark", "requesterEmail": "carol@example.com", "target": "data_collection" },
     { "key": "dsar.grace-rectification", "caseId": "DEMO-DSAR-GRACE-RECTIFICATION", "requestType": "rectification", "requesterName": "Grace Gomez", "requesterEmail": "grace.gomez@example.com", "target": "review" }
   ],
+  "policies": [
+    {
+      "key": "policy.mask-customer-email",
+      "family": "masking",
+      "name": "Mask customer email outside production",
+      "description": "Demonstrates a definition-only masking control.",
+      "purpose": "Reduce accidental disclosure in non-production use.",
+      "reviewAfterDays": 365,
+      "priority": 100,
+      "template": { "id": "data_masking", "version": "1.0.0" },
+      "conditionPlan": {
+        "schema_version": "privacy.condition-plan.v1",
+        "root": {
+          "kind": "group",
+          "operator": "AND",
+          "children": [
+            {
+              "kind": "predicate",
+              "attribute": "system.environment",
+              "operator": "in",
+              "value": ["qa", "development"]
+            }
+          ]
+        }
+      },
+      "action": { "type": "mask", "method": "partial", "preserve_length": true }
+    },
+    {
+      "key": "policy.retain-customer-records",
+      "family": "retention",
+      "name": "Retain customer records for seven years",
+      "description": "Demonstrates a definition-only retention control.",
+      "purpose": "Record the approved customer-record retention period.",
+      "reviewAfterDays": 365,
+      "priority": 100,
+      "template": { "id": "data_retention", "version": "1.0.0" },
+      "conditionPlan": {
+        "schema_version": "privacy.condition-plan.v1",
+        "root": {
+          "kind": "group",
+          "operator": "AND",
+          "children": [
+            {
+              "kind": "predicate",
+              "attribute": "finding.status",
+              "operator": "equals",
+              "value": "validated"
+            }
+          ]
+        }
+      },
+      "action": { "type": "retain", "retention_days": 2555 }
+    },
+    {
+      "key": "policy.deny-payroll-read",
+      "family": "access",
+      "name": "Deny payroll reads",
+      "description": "Demonstrates a definition-only access decision.",
+      "purpose": "Document restricted read access to payroll data.",
+      "reviewAfterDays": 180,
+      "priority": 100,
+      "template": { "id": "access_control", "version": "1.0.0" },
+      "conditionPlan": {
+        "schema_version": "privacy.condition-plan.v1",
+        "root": {
+          "kind": "group",
+          "operator": "AND",
+          "children": [
+            {
+              "kind": "predicate",
+              "attribute": "field.data_type",
+              "operator": "contains",
+              "value": "text"
+            }
+          ]
+        }
+      },
+      "action": { "type": "deny", "restricted_action": "read", "reason": "Payroll data is restricted." }
+    }
+  ],
   "settingsValidationGroup": "general"
 }

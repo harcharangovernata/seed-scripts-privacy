@@ -99,4 +99,18 @@ describe('Privacy API client', () => {
     await expect(api.post('ropa', { name: 'Demo' })).rejects.toMatchObject({ status })
     expect(calls).toBe(1)
   })
+
+  it('sends authenticated DELETE requests without retrying them', async () => {
+    let calls = 0
+    const api = await client((request, response) => {
+      calls += 1
+      expect(request.method).toBe('DELETE')
+      expect(request.headers.authorization).toBe('Bearer token')
+      expect(request.headers['x-tenant-id']).toBe('tenant')
+      response.writeHead(204)
+      response.end()
+    })
+    await expect(api.delete('policies/policy-1?service_catalog_id=catalogue-1&expected_version=2')).resolves.toMatchObject({ status: 204 })
+    expect(calls).toBe(1)
+  })
 })

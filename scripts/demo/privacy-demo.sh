@@ -6,7 +6,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 COMMAND="${1:-}"
 
 usage() {
-  echo "Usage: scripts/demo/privacy-demo.sh <plan|apply|verify|demo-unit> [options]" >&2
+  echo "Usage: scripts/demo/privacy-demo.sh <plan|apply|verify|policies-v1|demo-unit> [options]" >&2
 }
 
 if [[ -z "$COMMAND" ]]; then
@@ -16,7 +16,7 @@ fi
 shift
 
 case "$COMMAND" in
-  plan|apply|verify|demo-unit) ;;
+  plan|apply|verify|policies-v1|demo-unit) ;;
   *)
     usage
     exit 2
@@ -44,7 +44,7 @@ if [[ "$TARGET_HOST" == "localhost" || "$TARGET_HOST" == "127.0.0.1" || "$TARGET
   LOCAL_TARGET=1
 fi
 
-if [[ -n "${DEMO_ACCESS_TOKEN_FILE:-}" && "$COMMAND" != "verify" && "$LOCAL_TARGET" == 1 ]]; then
+if [[ -n "${DEMO_ACCESS_TOKEN_FILE:-}" && "$COMMAND" != "verify" && "$COMMAND" != "policies-v1" && "$LOCAL_TARGET" == 1 ]]; then
   if [[ ! -f "$DEMO_ACCESS_TOKEN_FILE" ]]; then
     echo "DEMO_ACCESS_TOKEN_FILE does not exist" >&2
     exit 2
@@ -62,6 +62,10 @@ AUTH_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/privacy-demo-auth.XXXXXX")"
 chmod 700 "$AUTH_ROOT"
 export PRIVACY_DEMO_AUTH_STATE="$AUTH_ROOT/state.json"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)-$$"
+RESULTS_DIR_EXPLICIT=0
+if [[ -n "${PRIVACY_DEMO_RESULTS_DIR:-}" ]]; then
+  RESULTS_DIR_EXPLICIT=1
+fi
 RESULTS_HINT=""
 if [[ -z "${PRIVACY_DEMO_RESULTS_DIR:-}" && ( "$COMMAND" == "plan" || "$COMMAND" == "apply" ) ]]; then
   NEXT_IS_PATH=0
@@ -121,7 +125,57 @@ run_and_scan() {
   return "$scan_status"
 }
 
-if [[ "$COMMAND" == "apply" ]]; then
+if [[ "$COMMAND" == "policies-v1" ]]; then
+  CONFIRM_HOST=""
+  CONFIRM_TENANT=""
+  CONFIRM_DEMO_TENANT=""
+  POLICIES_RUN_ID=""
+  while (($#)); do
+    case "$1" in
+      --confirm-host|--confirm-tenant|--confirm-demo-tenant|--run-id)
+        if (($# < 2)); then
+          echo "$1 requires a value" >&2
+          exit 2
+        fi
+        case "$1" in
+          --confirm-host) CONFIRM_HOST="$2" ;;
+          --confirm-tenant) CONFIRM_TENANT="$2" ;;
+          --confirm-demo-tenant) CONFIRM_DEMO_TENANT="$2" ;;
+          --run-id) POLICIES_RUN_ID="$2" ;;
+        esac
+        shift 2
+        ;;
+      *)
+        echo "Unknown policies-v1 option: $1" >&2
+        exit 2
+        ;;
+    esac
+  done
+  require_env DEMO_TENANT_ID
+  require_env DEMO_SERVICE_CATALOGUE_ID
+  require_env DEMO_RESET_CONTRACT
+  require_env DEMO_WRITER_RESERVATION
+  if [[ "$CONFIRM_HOST" != "$TARGET_HOST" || "$CONFIRM_TENANT" != "$DEMO_TENANT_ID" || "$CONFIRM_DEMO_TENANT" != "$DEMO_TENANT_ID" ]]; then
+    echo "policies-v1 confirmations must exactly match DEMO_WEB_URL and DEMO_TENANT_ID" >&2
+    exit 2
+  fi
+  if [[ ! "$POLICIES_RUN_ID" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{7,63}$ ]]; then
+    echo "--run-id must be 8-64 ASCII letters, numbers, underscores, or hyphens" >&2
+    exit 2
+  fi
+  export POLICIES_V1_RUN_ID="$POLICIES_RUN_ID"
+  if [[ "$RESULTS_DIR_EXPLICIT" == 0 ]]; then
+    export PRIVACY_DEMO_RESULTS_DIR="$REPO_ROOT/test-results/privacy-demo/policies-v1/$POLICIES_RUN_ID"
+    mkdir -p "$PRIVACY_DEMO_RESULTS_DIR"
+  fi
+  SAFE_TENANT="${DEMO_TENANT_ID//[^A-Za-z0-9_-]/_}"
+  LOCK_DIR="${TMPDIR:-/tmp}/privacy-demo-${SAFE_TENANT}.lock"
+  if ! mkdir "$LOCK_DIR" 2>/dev/null; then
+    echo "another local writer holds the tenant lock" >&2
+    exit 1
+  fi
+  run_and_scan npx playwright test --project=policies-v1
+elif [[ "$COMMAND" == "apply" ]]; then
   PLAN_PATH=""
   CONFIRM_HOST=""
   CONFIRM_TENANT=""

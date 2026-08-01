@@ -244,6 +244,7 @@ Use this rerun decision table:
 | `scripts/testing/privacy-test.sh plan --out <file>` | Yes | No | Logs in through the UI, checks deployment prerequisites, reads current server state, and saves the exact proposed actions. |
 | `scripts/testing/privacy-test.sh apply --plan <file> ...` | Yes | Yes | Revalidates the target and executes an approved, unexpired plan serially. |
 | `scripts/testing/privacy-test.sh verify` | Yes | No | Verifies the desired API state and all six Privacy screens in headless Chromium. |
+| `scripts/testing/privacy-test.sh policies-v1 ...` | Yes | Yes, temporary | Serially verifies Masking, Retention, and Access definition authoring, negative API boundaries, scoped UI presentation, and run-owned cleanup. |
 | `scripts/testing/privacy-test.sh demo-unit` | No | No | Alias for the platform-free local test suite. |
 
 For deployed environments, use `scripts/testing/privacy-test.sh` as the operator entrypoint. It delegates to `scripts/demo/privacy-demo.sh`, which owns authentication cleanup, local locking, artifact placement, and secret scanning.
@@ -259,6 +260,22 @@ Apply option reference:
 | `--expect-no-changes` | Requires the saved plan to contain zero actions and stops before writes otherwise. |
 
 `plan` accepts `--out <path>`, which must be inside `PRIVACY_DEMO_RESULTS_DIR`. `verify` accepts no positional options.
+
+### Policies V1 acceptance
+
+Run Policies V1 only inside the same protected demo-tenant write window required by `apply`. It requires the reset contract, writer reservation, explicit catalogue, and all three target confirmations:
+
+```bash
+POLICIES_V1_RUN_ID="$(date -u +policies_%Y%m%dT%H%M%SZ)"
+
+scripts/testing/privacy-test.sh policies-v1 \
+  --run-id "$POLICIES_V1_RUN_ID" \
+  --confirm-host "$PRIVACY_DEMO_TARGET_HOST" \
+  --confirm-tenant "$DEMO_TENANT_ID" \
+  --confirm-demo-tenant "$DEMO_TENANT_ID"
+```
+
+The command writes only policies carrying that run marker and records every returned policy ID in a protected ownership ledger. Cleanup deletes only ledger-owned IDs, runs twice to prove idempotence, and never discovers deletion targets by name prefix. Reuse the same run ID and result directory after an interrupted run so idempotent creates recover any response-loss window and the ledger cleanup can finish. Do not remove the ledger while it still contains IDs.
 
 ## Install and platform-free checks
 

@@ -104,6 +104,60 @@ export interface ManifestDSAR {
   refusal?: { ground: 'art16_ns' | 'art16_third_party' | 'art16_court' | 'art16_ip' | 'excessive_pattern'; justification: string }
 }
 
+export type PolicyFamily = 'masking' | 'retention' | 'access'
+export type PolicyStatus = 'draft' | 'validated'
+export type PolicyValidationStatus = 'not_validated' | 'invalid' | 'validated'
+
+export interface PrivacyConditionPredicate {
+  kind: 'predicate'
+  attribute: 'field.category' | 'field.data_type' | 'finding.status' | 'system.environment'
+  operator: 'equals' | 'not_equals' | 'contains' | 'in' | 'exists'
+  value?: string | string[]
+}
+
+export interface PrivacyConditionGroup {
+  kind: 'group'
+  operator: 'AND' | 'OR'
+  children: PrivacyConditionNode[]
+}
+
+export type PrivacyConditionNode = PrivacyConditionGroup | PrivacyConditionPredicate
+
+export interface PrivacyConditionPlan {
+  schema_version: 'privacy.condition-plan.v1'
+  root: PrivacyConditionNode
+}
+
+interface ManifestPolicyBase {
+  key: string
+  name: string
+  description: string
+  purpose: string
+  reviewAfterDays: number
+  priority: number
+  conditionPlan: PrivacyConditionPlan
+}
+
+export interface ManifestMaskingPolicy extends ManifestPolicyBase {
+  family: 'masking'
+  template: { id: 'data_masking'; version: '1.0.0' }
+  action: { type: 'mask'; method: 'full' | 'partial' | 'hash'; preserve_length: boolean }
+}
+
+export interface ManifestRetentionPolicy extends ManifestPolicyBase {
+  family: 'retention'
+  template: { id: 'data_retention'; version: '1.0.0' }
+  action: { type: 'retain'; retention_days: number }
+}
+
+export interface ManifestAccessPolicy extends ManifestPolicyBase {
+  family: 'access'
+  template: { id: 'access_control'; version: '1.0.0' }
+  action: { type: 'deny'; restricted_action: 'read' | 'write' | 'delete'; reason: string }
+}
+
+export type ManifestPolicy = ManifestMaskingPolicy | ManifestRetentionPolicy | ManifestAccessPolicy
+
 export interface PrivacyDemoManifest {
   id: string
   version: number
@@ -112,6 +166,7 @@ export interface PrivacyDemoManifest {
   ropas: ManifestRoPA[]
   dpias: ManifestDPIA[]
   dsars: ManifestDSAR[]
+  policies: ManifestPolicy[]
   settingsValidationGroup?: string
 }
 
@@ -185,7 +240,7 @@ export interface Checkpoint {
 }
 
 export interface RuntimeConfig {
-  command: 'plan' | 'apply' | 'verify'
+  command: 'plan' | 'apply' | 'verify' | 'policies-v1'
   webUrl: URL
   apiUrl: URL
   healthUrl: URL

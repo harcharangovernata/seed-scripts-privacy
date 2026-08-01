@@ -10,12 +10,12 @@ case "$COMMAND" in
     cd "$REPO_ROOT"
     exec npm run demo-unit
     ;;
-  plan|apply|verify)
+  plan|apply|verify|policies-v1)
     shift
     exec "$REPO_ROOT/scripts/demo/privacy-demo.sh" "$COMMAND" "$@"
     ;;
   *)
-    echo "Usage: scripts/testing/privacy-test.sh <ci|demo-unit|plan|apply|verify> [options]" >&2
+    echo "Usage: scripts/testing/privacy-test.sh <ci|demo-unit|plan|apply|verify|policies-v1> [options]" >&2
     exit 2
     ;;
 esac

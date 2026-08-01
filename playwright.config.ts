@@ -38,5 +38,13 @@ export default defineConfig({
       dependencies: ['auth'],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, storageState, trace: 'off', video: 'off' },
     },
+    {
+      name: 'policies-v1',
+      testMatch: /policies-v1\.verify\.spec\.ts/,
+      dependencies: ['auth'],
+      fullyParallel: false,
+      workers: 1,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, storageState, trace: 'retain-on-failure', screenshot: 'only-on-failure', video: 'off' },
+    },
   ],
 })

@@ -31,7 +31,7 @@ export class PrivacyApiClient {
     return new URL(path.replace(/^\/+/, ''), this.baseUrl)
   }
 
-  async request<T = unknown>(method: 'GET' | 'POST' | 'PUT', path: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
+  async request<T = unknown>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
     const rateLimitRetrySafe = method === 'GET' || Boolean(options.idempotencyKey)
     const attempts = rateLimitRetrySafe ? 6 : 1
     let lastError: unknown
@@ -96,6 +96,10 @@ export class PrivacyApiClient {
 
   put<T = unknown>(path: string, body: JsonObject, idempotencyKey?: string): Promise<ApiResponse<T>> {
     return this.request<T>('PUT', path, { body, ...(idempotencyKey ? { idempotencyKey } : {}) })
+  }
+
+  delete<T = unknown>(path: string): Promise<ApiResponse<T>> {
+    return this.request<T>('DELETE', path)
   }
 
   async getAll(path: string, collection: string, limit = 100): Promise<unknown[]> {
