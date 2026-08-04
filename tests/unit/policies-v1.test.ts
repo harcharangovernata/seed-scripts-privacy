@@ -27,7 +27,14 @@ describe('Policies V1 verification contract', () => {
     ])
   })
 
-  it('builds a complete typed update without DSL or runtime bindings', () => {
+  const runtimeTarget = {
+    platformAssetId: '10000000-0000-4000-8000-000000000001',
+    label: 'Customers',
+    fieldAssetId: '10000000-0000-4000-8000-000000000002',
+    fieldName: 'account_number',
+  }
+
+  it('builds a complete category-scoped update without DSL or runtime bindings', () => {
     const desired = loadManifest('manifests/privacy-demo-v1.json').policies[0]
     if (!desired) throw new Error('missing policy fixture')
     const body = updatePolicyBody(
@@ -40,18 +47,56 @@ describe('Policies V1 verification contract', () => {
         categories: [{ id: 'PII.Email', label: 'Email' }],
         stewards: [{ id: 'steward-1', label: 'Privacy Steward' }],
       },
+      runtimeTarget,
     )
     expect(body).toMatchObject({
       service_catalog_id: 'catalogue-1',
       expected_version: 4,
       policy_type: 'masking',
       name: ownedPolicyName('run_20260727', desired.name),
+      data_scope: { kind: 'table', platform_asset_id: '10000000-0000-4000-8000-000000000001' },
       scope: { taxonomy_version: '2026.07', category_ids: ['PII.Email'] },
       action: { type: 'mask', method: 'partial', preserve_length: true },
     })
     expect(body).not.toHaveProperty('policy_dsl')
     expect(body).not.toHaveProperty('compiled_policy')
     expect(body).not.toHaveProperty('execution_target')
+  })
+
+  it('supports a field-only scope without requiring a category', () => {
+    const desired = loadManifest('manifests/privacy-demo-v1.json').policies[0]
+    if (!desired) throw new Error('missing policy fixture')
+    const body = updatePolicyBody(
+      'catalogue-1',
+      desired,
+      'run_20260727',
+      4,
+      {
+        taxonomyVersion: '2026.07',
+        categories: [],
+        stewards: [{ id: 'steward-1', label: 'Privacy Steward' }],
+      },
+      runtimeTarget,
+      'field-only',
+    )
+    expect(body).toMatchObject({
+      scope: {
+        taxonomy_version: '',
+        category_ids: [],
+        field_keys: [runtimeTarget.fieldAssetId],
+      },
+    })
+  })
+
+  it('rejects field-only scope when the canonical field is unavailable', () => {
+    const desired = loadManifest('manifests/privacy-demo-v1.json').policies[0]
+    if (!desired) throw new Error('missing policy fixture')
+    expect(() => updatePolicyBody(
+      'catalogue-1', desired, 'run_20260727', 4,
+      { taxonomyVersion: '2026.07', categories: [], stewards: [{ id: 'steward-1', label: 'Privacy Steward' }] },
+      undefined,
+      'field-only',
+    )).toThrow(/canonical runtime field/)
   })
 
   it('parses bare and wrapped policy resources strictly', () => {

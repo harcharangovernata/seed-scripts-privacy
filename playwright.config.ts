@@ -44,7 +44,10 @@ export default defineConfig({
       dependencies: ['auth'],
       fullyParallel: false,
       workers: 1,
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, storageState, trace: 'retain-on-failure', screenshot: 'only-on-failure', video: 'off' },
+      // Authenticated traces can embed request headers and must never enter the
+      // retained evidence directory. Screenshots remain sufficient for UI
+      // failure diagnosis and are covered by the artifact scanner.
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, storageState, trace: 'off', screenshot: 'only-on-failure', video: 'off' },
     },
   ],
 })

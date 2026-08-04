@@ -244,7 +244,7 @@ Use this rerun decision table:
 | `scripts/testing/privacy-test.sh plan --out <file>` | Yes | No | Logs in through the UI, checks deployment prerequisites, reads current server state, and saves the exact proposed actions. |
 | `scripts/testing/privacy-test.sh apply --plan <file> ...` | Yes | Yes | Revalidates the target and executes an approved, unexpired plan serially. |
 | `scripts/testing/privacy-test.sh verify` | Yes | No | Verifies the desired API state and all six Privacy screens in headless Chromium. |
-| `scripts/testing/privacy-test.sh policies-v1 ...` | Yes | Yes, temporary | Serially verifies Masking, Retention, and Access definition authoring, negative API boundaries, scoped UI presentation, and run-owned cleanup. |
+| `scripts/testing/privacy-test.sh policies-v1 ...` | Yes | Yes, retained | Serially creates and verifies Masking, Retention, and Access policies, negative API boundaries, runtime behavior, and scoped UI presentation. Created policies are intentionally retained for manual inspection. |
 | `scripts/testing/privacy-test.sh demo-unit` | No | No | Alias for the platform-free local test suite. |
 
 For deployed environments, use `scripts/testing/privacy-test.sh` as the operator entrypoint. It delegates to `scripts/demo/privacy-demo.sh`, which owns authentication cleanup, local locking, artifact placement, and secret scanning.
@@ -267,6 +267,9 @@ Run Policies V1 only inside the same protected demo-tenant write window required
 
 ```bash
 POLICIES_V1_RUN_ID="$(date -u +policies_%Y%m%dT%H%M%SZ)"
+# A role that exists in Core for the selected tenant. It is intentionally not
+# guessed by the test; a stale or made-up role must fail closed.
+export DEMO_POLICY_ACCESS_ROLE="TenantARoleAnalyst"
 
 scripts/testing/privacy-test.sh policies-v1 \
   --run-id "$POLICIES_V1_RUN_ID" \
@@ -275,7 +278,9 @@ scripts/testing/privacy-test.sh policies-v1 \
   --confirm-demo-tenant "$DEMO_TENANT_ID"
 ```
 
-The command writes only policies carrying that run marker and records every returned policy ID in a protected ownership ledger. Cleanup deletes only ledger-owned IDs, runs twice to prove idempotence, and never discovers deletion targets by name prefix. Reuse the same run ID and result directory after an interrupted run so idempotent creates recover any response-loss window and the ledger cleanup can finish. Do not remove the ledger while it still contains IDs.
+The command writes only policies carrying that run marker and records every returned policy ID in a protected ownership ledger. It intentionally does not delete those policies: the validated definitions and runtime artifacts remain available for manual inspection after the run. Always use a fresh run ID. Reusing a ledger that already owns policies fails before mutation so an earlier run cannot be changed or cleaned up accidentally. Keep the ledger with the test evidence; it is the durable record of every created policy ID.
+
+The acceptance suite covers category-scoped and field-only policy definitions, template validation, optimistic locking, Core acknowledgements for Access and Masking, an actual masking run plus its idempotency replay, and Retention's fail-closed adapter boundary. `DEMO_POLICY_ACCESS_ROLE` must be an authoritative Core role configured for the target tenant; the suite refuses a guessed role because that would make an Access “success” meaningless. A direct allow/deny assertion at every consuming module remains a separate contract test: it needs two real caller identities with the same source-data permission but different Core roles.
 
 ## Install and platform-free checks
 

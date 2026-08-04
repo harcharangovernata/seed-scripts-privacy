@@ -200,9 +200,9 @@
     {
       "key": "policy.mask-customer-email",
       "family": "masking",
-      "name": "Mask customer email outside production",
-      "description": "Demonstrates a definition-only masking control.",
-      "purpose": "Reduce accidental disclosure in non-production use.",
+      "name": "Mask catalogued bank account fields",
+      "description": "Exercises the globally enforced Core data-gate masking path using authoritative field classification.",
+      "purpose": "Reduce accidental disclosure of catalogued bank account data.",
       "reviewAfterDays": 365,
       "priority": 100,
       "template": { "id": "data_masking", "version": "1.0.0" },
@@ -214,9 +214,9 @@
           "children": [
             {
               "kind": "predicate",
-              "attribute": "system.environment",
-              "operator": "in",
-              "value": ["qa", "development"]
+              "attribute": "field.category",
+              "operator": "equals",
+              "value": "PII.BankAccount"
             }
           ]
         }
